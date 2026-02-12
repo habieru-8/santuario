@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Sitios Recomendados{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4">Sitios Recomendados</h1>
+    <div class="btn-group mb-4">
+        <a href="{% url 'sites' %}" class="btn btn-sm {% if not type_filter %}btn-primary{% else %}btn-outline-primary{% endif %}">Todos</a>
+        <a href="?type=anime" class="btn btn-sm {% if type_filter == 'anime' %}btn-primary{% else %}btn-outline-primary{% endif %}">Anime</a>
+        <a href="?type=manga" class="btn btn-sm {% if type_filter == 'manga' %}btn-primary{% else %}btn-outline-primary{% endif %}">Manga</a>
+        <a href="?type=movie" class="btn btn-sm {% if type_filter == 'movie' %}btn-primary{% else %}btn-outline-primary{% endif %}">Películas</a>
+    </div>
+    <div class="row g-4">
+        {% for site in sites %}
+        <div class="col-md-4">
+            <div class="card bg-secondary">
+                <div class="card-body">
+                    <h5 class="card-title">{{ site.name }}</h5>
+                    <p class="card-text">{{ site.description }}</p>
+                    <span class="badge bg-primary mb-2">{{ site.get_type_display }}</span>
+                    <br>
+                    <a href="{{ site.url }}" target="_blank" class="btn btn-sm btn-outline-light">Visitar <i class="fas fa-external-link-alt"></i></a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <p class="text-muted">No hay sitios disponibles</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

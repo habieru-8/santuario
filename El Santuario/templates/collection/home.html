@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero-section text-center py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="container">
+        <img src="https://cdn-icons-png.flaticon.com/512/4470/4470256.png" alt="Logo" width="100" class="mb-3">
+        <h1 class="display-3 fw-bold">The Shrine</h1>
+        <p class="lead">Tu santuario personal para anime, manga y películas</p>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'login' %}" class="btn btn-light btn-lg mt-3">Comenzar</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container my-5">
+    {% if user.is_authenticated %}
+    <h2 class="mb-4">Tu Colección Reciente</h2>
+    <div class="row g-4">
+        {% for item in items %}
+        <div class="col-md-3">
+            <div class="card bg-secondary h-100">
+                {% if item.image %}
+                <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.title }}" style="height: 300px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top bg-dark d-flex align-items-center justify-content-center" style="height: 300px;">
+                    <i class="fas fa-image fa-3x text-muted"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h6 class="card-title text-truncate">{{ item.title }}</h6>
+                    <p class="small mb-1"><span class="badge bg-primary">{{ item.get_type_display }}</span></p>
+                    {% if item.rating %}
+                    <p class="small mb-0">⭐ {{ item.rating }}/10</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <p class="text-muted">No tienes items en tu colección</p>
+            <a href="{% url 'add_item' %}" class="btn btn-primary">Agregar tu primer item</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="row text-center my-5">
+        <div class="col-md-4">
+            <i class="fas fa-tv fa-3x mb-3 text-primary"></i>
+            <h4>Anime</h4>
+            <p class="text-muted">Organiza tus series favoritas</p>
+        </div>
+        <div class="col-md-4">
+            <i class="fas fa-book fa-3x mb-3 text-primary"></i>
+            <h4>Manga</h4>
+            <p class="text-muted">Lleva el control de tus lecturas</p>
+        </div>
+        <div class="col-md-4">
+            <i class="fas fa-film fa-3x mb-3 text-primary"></i>
+            <h4>Películas</h4>
+            <p class="text-muted">Guarda tus películas favoritas</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

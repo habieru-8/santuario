@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Ticket - {{ ticket.subject }}{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h2>{{ ticket.subject }}</h2>
+            <div class="card bg-secondary mb-3">
+                <div class="card-body">
+                    <p class="small">Usuario: {{ ticket.user.username }} | Estado: <span class="badge bg-info">{{ ticket.get_status_display }}</span></p>
+                    <p><strong>Mensaje inicial:</strong> {{ ticket.message }}</p>
+                </div>
+            </div>
+            
+            {% if user.is_staff and ticket.status == 'open' %}
+            <form method="post" class="mb-3">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Cambiar Estado a En Progreso</label>
+                    <select name="status" class="form-select" required>
+                        <option value="in_progress">En progreso</option>
+                        <option value="closed">Cerrado</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Actualizar Estado</button>
+                <a href="{% url 'admin_tickets' %}" class="btn btn-secondary">Volver</a>
+            </form>
+            {% elif ticket.status == 'in_progress' %}
+            <div class="card bg-dark mb-3" style="max-height: 400px; overflow-y: auto;">
+                <div class="card-body">
+                    <h5>Chat</h5>
+                    {% for msg in chat_messages %}
+                    <div class="mb-3 {% if msg.user.is_staff %}text-end{% endif %}">
+                        <div class="d-inline-block p-2 rounded {% if msg.user.is_staff %}bg-primary{% else %}bg-secondary{% endif %}" style="max-width: 70%;">
+                            <small class="d-block"><strong>{{ msg.user.username }}</strong> - {{ msg.created_at|date:"d/m H:i" }}</small>
+                            <p class="mb-0">{{ msg.message }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <textarea name="message" class="form-control" rows="3" placeholder="Escribe tu mensaje..." required></textarea>
+                </div>
+                {% if user.is_staff %}
+                <div class="mb-3">
+                    <label class="form-label">Cambiar Estado</label>
+                    <select name="status" class="form-select">
+                        <option value="">-- No cambiar --</option>
+                        <option value="in_progress">En progreso</option>
+                        <option value="closed">Cerrado</option>
+                    </select>
+                </div>
+                {% endif %}
+                <button type="submit" class="btn btn-primary">Enviar</button>
+                <a href="{% if user.is_staff %}{% url 'admin_tickets' %}{% else %}{% url 'my_tickets' %}{% endif %}" class="btn btn-secondary">Volver</a>
+            </form>
+            {% else %}
+            <div class="alert alert-info">
+                El ticket está {{ ticket.get_status_display|lower }}. {% if ticket.status == 'closed' %}No se pueden enviar más mensajes.{% endif %}
+            </div>
+            <a href="{% if user.is_staff %}{% url 'admin_tickets' %}{% else %}{% url 'my_tickets' %}{% endif %}" class="btn btn-secondary">Volver</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

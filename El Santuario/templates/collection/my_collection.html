@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Mi Colección - The Shrine{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4">Mi Colección</h1>
+    
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="btn-group me-2" role="group">
+                <a href="{% url 'my_collection' %}" class="btn btn-sm {% if not type_filter %}btn-primary{% else %}btn-outline-primary{% endif %}">Todos</a>
+                <a href="?type=anime" class="btn btn-sm {% if type_filter == 'anime' %}btn-primary{% else %}btn-outline-primary{% endif %}">Anime</a>
+                <a href="?type=manga" class="btn btn-sm {% if type_filter == 'manga' %}btn-primary{% else %}btn-outline-primary{% endif %}">Manga</a>
+                <a href="?type=movie" class="btn btn-sm {% if type_filter == 'movie' %}btn-primary{% else %}btn-outline-primary{% endif %}">Películas</a>
+            </div>
+            <div class="btn-group" role="group">
+                <a href="?status=watching" class="btn btn-sm {% if status_filter == 'watching' %}btn-success{% else %}btn-outline-success{% endif %}">Viendo</a>
+                <a href="?status=completed" class="btn btn-sm {% if status_filter == 'completed' %}btn-info{% else %}btn-outline-info{% endif %}">Completado</a>
+                <a href="?status=plan_to_watch" class="btn btn-sm {% if status_filter == 'plan_to_watch' %}btn-warning{% else %}btn-outline-warning{% endif %}">Planeo ver</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        {% for item in items %}
+        <div class="col-md-3">
+            <div class="card bg-secondary h-100">
+                {% if item.image %}
+                <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.title }}" style="height: 300px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top bg-dark d-flex align-items-center justify-content-center" style="height: 300px;">
+                    <i class="fas fa-image fa-3x text-muted"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h6 class="card-title">{{ item.title }}</h6>
+                    <p class="small mb-1">
+                        <span class="badge bg-primary">{{ item.get_type_display }}</span>
+                        <span class="badge bg-success">{{ item.get_status_display }}</span>
+                    </p>
+                    {% if item.rating %}
+                    <p class="small mb-2">⭐ {{ item.rating }}/10</p>
+                    {% endif %}
+                    <div class="btn-group btn-group-sm w-100 mb-2">
+                        <a href="{% url 'item_detail' item.id %}" class="btn btn-outline-info">Ver</a>
+                        <a href="{% url 'edit_item' item.id %}" class="btn btn-outline-light">Editar</a>
+                        <a href="{% url 'delete_item' item.id %}" class="btn btn-outline-danger" onclick="return confirm('¿Eliminar?')">Eliminar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <p class="text-muted">No hay items con estos filtros</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

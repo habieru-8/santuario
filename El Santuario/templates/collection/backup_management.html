@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Backup - The Shrine{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center mb-5">
+                <h1 class="display-4 text-light mb-2">
+                    <i class="fas fa-database"></i> Gestión de Backup
+                </h1>
+                <p class="text-muted">Administra la base de datos de forma segura</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Descargar Backup -->
+                <div class="col-md-6">
+                    <div class="card bg-dark border-secondary h-100 shadow-lg">
+                        <div class="card-body text-center p-5">
+                            <div class="mb-4">
+                                <i class="fas fa-download fa-4x text-success"></i>
+                            </div>
+                            <h3 class="text-light mb-3">Descargar Backup</h3>
+                            <p class="text-muted mb-4">
+                                Descarga una copia de seguridad completa de la base de datos
+                            </p>
+                            <a href="{% url 'backup_database' %}" class="btn btn-success btn-lg px-5">
+                                <i class="fas fa-download me-2"></i>Descargar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Restaurar Backup -->
+                <div class="col-md-6">
+                    <div class="card bg-dark border-secondary h-100 shadow-lg">
+                        <div class="card-body text-center p-5">
+                            <div class="mb-4">
+                                <i class="fas fa-upload fa-4x text-info"></i>
+                            </div>
+                            <h3 class="text-light mb-3">Restaurar Backup</h3>
+                            <p class="text-muted mb-4">
+                                Carga un archivo de backup para restaurar la base de datos
+                            </p>
+                            <button type="button" class="btn btn-info btn-lg px-5" data-bs-toggle="modal" data-bs-target="#restoreModal">
+                                <i class="fas fa-upload me-2"></i>Cargar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5">
+                <a href="{% url 'activity_logs' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Volver a Logs
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Restaurar -->
+<div class="modal fade" id="restoreModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-light">
+                    <i class="fas fa-upload me-2"></i>Restaurar Backup
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'restore_backup' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="alert alert-warning border-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Advertencia:</strong> Esta acción reemplazará toda la base de datos actual.
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-light">Archivo de backup (.sqlite3)</label>
+                        <input type="file" name="backup_file" class="form-control bg-dark text-light border-secondary" accept=".sqlite3,.db" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-info">
+                        <i class="fas fa-check me-2"></i>Restaurar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

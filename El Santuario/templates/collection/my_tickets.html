@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Mis Tickets{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card" style="background-color: #2a2a2a; border: 2px solid #667eea;">
+                <div class="card-body">
+                    <h5 style="color: #667eea;"><i class="fas fa-crown"></i> Tu Suscripción</h5>
+                    <h3 style="color: #ffffff;">{{ profile.get_plan_display }}</h3>
+                    {% if profile.get_item_limit %}
+                    <p style="color: #aaaaaa;">Límite: {{ profile.get_item_limit }} items</p>
+                    {% else %}
+                    <p style="color: #ffd700;">Items ilimitados</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Mis Tickets</h2>
+        <a href="{% url 'create_ticket' %}" class="btn btn-primary">Nuevo Ticket</a>
+    </div>
+    
+    {% if subscription_tickets %}
+    <h4 class="mb-3">Solicitudes de Suscripción</h4>
+    <div class="row mb-4">
+        {% for ticket in subscription_tickets %}
+        <div class="col-md-6 mb-3">
+            <div class="card bg-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h5><i class="fas fa-crown"></i> {{ ticket.get_plan_display }}</h5>
+                        <span class="badge 
+                            {% if ticket.status == 'pending' %}bg-warning
+                            {% elif ticket.status == 'in_progress' %}bg-info
+                            {% elif ticket.status == 'approved' %}bg-success
+                            {% else %}bg-danger{% endif %}">
+                            {{ ticket.get_status_display }}
+                        </span>
+                    </div>
+                    <p class="small text-muted">{{ ticket.created_at|date:"d/m/Y H:i" }}</p>
+                    {% if ticket.status == 'in_progress' or ticket.status == 'pending' %}
+                    <a href="{% url 'subscription_ticket_detail' ticket.id %}" class="btn btn-sm btn-primary">Ver Chat</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <h4 class="mb-3">Tickets de Soporte</h4>
+    <div class="row">
+        {% for ticket in tickets %}
+        <div class="col-md-6 mb-3">
+            <div class="card bg-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h5>{{ ticket.subject }}</h5>
+                        <span class="badge {% if ticket.status == 'open' %}bg-warning{% elif ticket.status == 'in_progress' %}bg-info{% else %}bg-success{% endif %}">
+                            {{ ticket.get_status_display }}
+                        </span>
+                    </div>
+                    <p class="small text-muted">{{ ticket.created_at|date:"d/m/Y H:i" }}</p>
+                    <p>{{ ticket.message|truncatewords:30 }}</p>
+                    {% if ticket.status == 'in_progress' %}
+                    <a href="{% url 'respond_ticket' ticket.id %}" class="btn btn-sm btn-primary">Ver Chat</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <p class="text-muted">No tienes tickets de soporte</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

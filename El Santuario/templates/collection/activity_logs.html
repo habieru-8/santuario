@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Logs de Actividad{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <h2>📊 Logs de Actividad</h2>
+    
+    <div class="card bg-secondary mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Filtros</h5>
+                <a href="{% url 'export_logs_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-danger">
+                    <i class="fas fa-file-pdf"></i> Exportar PDF
+                </a>
+            </div>
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" name="username" class="form-control" placeholder="Usuario" value="{{ request.GET.username }}">
+                </div>
+                <div class="col-md-4">
+                    <select name="action" class="form-select">
+                        <option value="">Todas las acciones</option>
+                        {% for value, label in action_choices %}
+                        <option value="{{ value }}" {% if request.GET.action == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary me-2">Filtrar</button>
+                    <a href="{% url 'activity_logs' %}" class="btn btn-secondary">Limpiar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card bg-secondary">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover">
+                    <thead>
+                        <tr>
+                            <th>Fecha/Hora</th>
+                            <th>Usuario</th>
+                            <th>Acción</th>
+                            <th>Detalles</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>{{ log.timestamp|date:"d/m/Y H:i:s" }}</td>
+                            <td><strong>{{ log.username }}</strong></td>
+                            <td><span class="badge bg-primary">{{ log.get_action_display }}</span></td>
+                            <td>{{ log.details }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center">No hay logs</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

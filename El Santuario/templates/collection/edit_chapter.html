@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Editar Capítulo{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <h2>Editar Capítulo {{ chapter.number }}</h2>
+            <p>{{ chapter.item.title }}</p>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <a href="{% url 'item_detail' chapter.item.id %}" class="btn btn-secondary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

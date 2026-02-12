@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Admin Tickets{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <h2>Tickets de Soporte</h2>
+    <div class="btn-group mb-3">
+        <a href="{% url 'admin_tickets' %}" class="btn btn-sm btn-outline-light">Todos</a>
+        <a href="?status=open" class="btn btn-sm btn-outline-warning">Abiertos</a>
+        <a href="?status=in_progress" class="btn btn-sm btn-outline-info">En progreso</a>
+        <a href="?status=closed" class="btn btn-sm btn-outline-success">Cerrados</a>
+    </div>
+    <div class="row">
+        {% for ticket in tickets %}
+        <div class="col-md-6 mb-3">
+            <div class="card bg-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h5>{{ ticket.subject }}</h5>
+                        <span class="badge {% if ticket.status == 'open' %}bg-warning{% elif ticket.status == 'in_progress' %}bg-info{% else %}bg-success{% endif %}">
+                            {{ ticket.get_status_display }}
+                        </span>
+                    </div>
+                    <p class="small">Usuario: <strong>{{ ticket.user.username }}</strong> | {{ ticket.created_at|date:"d/m/Y H:i" }}</p>
+                    <p>{{ ticket.message }}</p>
+                    <a href="{% url 'respond_ticket' ticket.id %}" class="btn btn-sm btn-primary">Responder</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <p class="text-muted">No hay tickets</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

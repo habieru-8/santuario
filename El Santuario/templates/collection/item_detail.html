@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-3">
+            {% if item.image %}
+            <img src="{{ item.image.url }}" class="img-fluid rounded" alt="{{ item.title }}">
+            {% endif %}
+        </div>
+        <div class="col-md-9">
+            <h1>{{ item.title }}</h1>
+            <p>
+                <span class="badge bg-primary">{{ item.get_type_display }}</span>
+                <span class="badge bg-success">{{ item.get_status_display }}</span>
+                {% if item.rating %}<span class="badge bg-warning">⭐ {{ item.rating }}/10</span>{% endif %}
+            </p>
+            <p>{{ item.notes }}</p>
+            <div class="btn-group mb-3">
+                <a href="{% url 'autocomplete_info' item.id %}" class="btn btn-success">
+                    <i class="fas fa-magic"></i> Autocompletar Información
+                </a>
+                <a href="{% url 'manage_chapters' item.id %}" class="btn btn-primary">Gestionar Capítulos</a>
+                <a href="{% url 'edit_item' item.id %}" class="btn btn-secondary">Editar</a>
+            </div>
+            
+            {% if streaming_sites %}
+            <div class="card bg-secondary mt-3">
+                <div class="card-body">
+                    <h5>📺 Dónde ver:</h5>
+                    <ul class="list-unstyled">
+                        {% for site in streaming_sites %}
+                        <li class="mb-2">
+                            {% if site.url %}
+                            <a href="{{ site.url }}" target="_blank" class="btn btn-sm btn-outline-light">
+                                {{ site.name }} <i class="fas fa-external-link-alt"></i>
+                            </a>
+                            {% else %}
+                            <span class="badge bg-info">{{ site }}</span>
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <hr class="my-4">
+    
+    <h3>Capítulos ({{ chapters.count }}/{{ item.total_chapters }})</h3>
+    <div class="row g-3">
+        {% for chapter in chapters %}
+        <div class="col-md-4">
+            <div class="card bg-secondary {% if chapter.watched %}border-success{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h6>Cap {{ chapter.number }}{% if chapter.title %}: {{ chapter.title }}{% endif %}</h6>
+                        <form action="{% url 'toggle_chapter' chapter.id %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm {% if chapter.watched %}btn-success{% else %}btn-outline-success{% endif %}">
+                                {% if chapter.watched %}✓{% else %}○{% endif %}
+                            </button>
+                        </form>
+                    </div>
+                    {% if chapter.notes %}
+                    <p class="small mt-2">{{ chapter.notes|truncatewords:15 }}</p>
+                    {% endif %}
+                    <a href="{% url 'edit_chapter' chapter.id %}" class="btn btn-sm btn-outline-light">Editar</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <p class="text-muted">No hay capítulos. <a href="{% url 'manage_chapters' item.id %}">Agregar capítulos</a></p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

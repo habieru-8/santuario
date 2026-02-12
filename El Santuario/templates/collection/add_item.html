@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Agregar Item{% endblock %}
+{% block content %}
+<!-- Modal Límite -->
+<div class="modal fade" id="limitModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="background-color: #1a1a1a; border: 2px solid #667eea;">
+            <div class="modal-header" style="border-bottom: 1px solid #667eea;">
+                <h5 class="modal-title" style="color: #667eea;"><i class="fas fa-exclamation-triangle"></i> Límite Alcanzado</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="window.location.href='{% url 'my_collection' %}'"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <h4 style="color: #ffffff;">Excediste tu límite de series</h4>
+                <p style="color: #cccccc;">Por favor considera apoyarnos pagando una suscripción</p>
+                
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="card" style="background-color: #2a2a2a; border: 2px solid #667eea;">
+                            <div class="card-body">
+                                <h5 style="color: #667eea;">Básico</h5>
+                                <h2 style="color: #ffffff;">$1</h2>
+                                <p style="color: #aaaaaa;">20 items</p>
+                                <a href="{% url 'create_subscription_ticket' 'basic' %}" class="btn btn-primary w-100">Seleccionar</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card" style="background-color: #2a2a2a; border: 2px solid #667eea;">
+                            <div class="card-body">
+                                <h5 style="color: #667eea;">Pro</h5>
+                                <h2 style="color: #ffffff;">$3</h2>
+                                <p style="color: #aaaaaa;">50 items</p>
+                                <a href="{% url 'create_subscription_ticket' 'pro' %}" class="btn btn-primary w-100">Seleccionar</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card" style="background-color: #2a2a2a; border: 2px solid #ffd700;">
+                            <div class="card-body">
+                                <h5 style="color: #ffd700;"><i class="fas fa-crown"></i> Ilimitado</h5>
+                                <h2 style="color: #ffffff;">$8</h2>
+                                <p style="color: #aaaaaa;">Items ilimitados</p>
+                                <a href="{% url 'create_subscription_ticket' 'unlimited' %}" class="btn btn-warning w-100">Seleccionar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <h2 class="mb-4">Agregar a tu Colección</h2>
+            {% if limit %}
+            <div class="alert alert-info">
+                Items: {{ current_count }} / {{ limit }}
+            </div>
+            {% endif %}
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary w-100">Agregar</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% if limit_reached %}
+<script>
+window.addEventListener('load', function() {
+    const limitModal = new bootstrap.Modal(document.getElementById('limitModal'));
+    limitModal.show();
+});
+</script>
+{% endif %}
+{% endblock %}

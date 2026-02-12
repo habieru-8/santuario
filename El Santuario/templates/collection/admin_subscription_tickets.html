@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Solicitudes de Suscripción - Admin{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4">Solicitudes de Suscripción</h2>
+    
+    <div class="mb-3">
+        <a href="?status=pending" class="btn btn-warning btn-sm">Pendientes</a>
+        <a href="?status=in_progress" class="btn btn-info btn-sm">En progreso</a>
+        <a href="?status=approved" class="btn btn-success btn-sm">Aprobadas</a>
+        <a href="?status=rejected" class="btn btn-danger btn-sm">Rechazadas</a>
+        <a href="{% url 'admin_subscription_tickets' %}" class="btn btn-secondary btn-sm">Todas</a>
+    </div>
+    
+    <div class="row">
+        {% for ticket in tickets %}
+        <div class="col-md-6 mb-3">
+            <div class="card bg-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h5>{{ ticket.user.username }} - {{ ticket.get_plan_display }}</h5>
+                        <span class="badge 
+                            {% if ticket.status == 'pending' %}bg-warning
+                            {% elif ticket.status == 'in_progress' %}bg-info
+                            {% elif ticket.status == 'approved' %}bg-success
+                            {% else %}bg-danger{% endif %}">
+                            {{ ticket.get_status_display }}
+                        </span>
+                    </div>
+                    <p class="small text-muted">{{ ticket.created_at|date:"d/m/Y H:i" }}</p>
+                    <a href="{% url 'subscription_ticket_detail' ticket.id %}" class="btn btn-sm btn-primary">Ver/Responder</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <p class="text-muted">No hay solicitudes</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
